@@ -1,6 +1,6 @@
 name: Create Production Builds
 on:
-  push:
+  pull_request:
     branches: ['main']
 jobs:
   build_android:
@@ -9,4 +9,4 @@ jobs:
     params:
       platform: android
       profile: production
-      message: "Android production build triggered"
+      message: 'Android production build triggered'

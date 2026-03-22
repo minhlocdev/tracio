@@ -6,5 +6,5 @@ module.exports = {
   tabWidth: 2,
   bracketSpacing: true,
   arrowParens: 'avoid',
-  endOfLine: 'auto',
+  endOfLine: 'crlf',
 };
