@@ -9,26 +9,16 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    // "ios": {
-    //   "supportsTablet": true,
-    //   "bundleIdentifier": "com.tamgiacquy.tracio",
-    //   "buildNumber": "1",
-    //   "infoPlist": {
-    //     "ITSAppUsesNonExemptEncryption": false
-    //   }
-    // },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.tamgiacquy.tracio"
     },
@@ -37,10 +27,11 @@
     },
     "extra": {
       "eas": {
-        "projectId": "9fc61137-c7d5-4e11-b037-33c5d4aebbbc"
-      }
+        "projectId": "56d101fb-7497-4eb5-8ebf-17b304e1833b"
+      },
+      "router": {}
     },
     "owner": "minhlocdev",
-    "plugins": ["expo-router", "expo-sqlite", "expo-secure-store"]
+    "plugins": ["expo-router", "expo-sqlite", "expo-secure-store", "expo-font", "expo-image"]
   }
 }

@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useOnboardingSwipe } from '@/features/onboarding/hooks/useOnboardingSwipe';
 import { useUserSettingsStore } from '@/features/settings/store/useUserSettings.store';
+import { Buttons, Colors, Navigation, Radius, Spacing, Typography } from '@/styles';
 
 type OnboardingSlide = {
   title: string;
@@ -30,18 +32,67 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
   },
 ];
 
+const DOT_SIZE = Spacing.base + Spacing.micro / 2;
+const CONNECTOR_WIDTH = Spacing.section + Spacing.micro;
+const ACTIVE_COLOR = Colors.primaryActive;
+const INACTIVE_COLOR = Colors.darkBlueGray;
+
+type DotProps = {
+  index: number;
+  progress: SharedValue<number>;
+};
+
+type ConnectorProps = {
+  index: number;
+  progress: SharedValue<number>;
+};
+
+const PaginationDot = ({ index, progress }: DotProps) => {
+  const animatedDotStyle = useAnimatedStyle(() => {
+    const distance = Math.min(Math.abs(progress.value - index), 1);
+
+    return {
+      transform: [{ scale: interpolate(distance, [0, 1], [1.2, 1]) }],
+      backgroundColor: interpolateColor(distance, [0, 1], [ACTIVE_COLOR, INACTIVE_COLOR]),
+    };
+  }, [index]);
+
+  return <Animated.View style={[styles.paginationDot, animatedDotStyle]} />;
+};
+
+const PaginationConnector = ({ index, progress }: ConnectorProps) => {
+  const animatedFillStyle = useAnimatedStyle(() => {
+    const transition = Math.min(Math.max(progress.value - index, 0), 1);
+
+    return {
+      width: CONNECTOR_WIDTH * transition,
+      backgroundColor: interpolateColor(transition, [0, 1], [INACTIVE_COLOR, ACTIVE_COLOR]),
+    };
+  }, [index]);
+
+  return (
+    <View style={styles.connectorTrack}>
+      <Animated.View style={[styles.connectorFill, animatedFillStyle]} />
+    </View>
+  );
+};
+
+const AnimatedFlatList = Animated.FlatList<OnboardingSlide>;
+
 const OnboardingScreen = () => {
-  const router = useRouter();
+  const { width } = useWindowDimensions();
   const completeOnboarding = useUserSettingsStore((state) => state.completeOnboarding);
 
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const isLastSlide = activeSlideIndex === ONBOARDING_SLIDES.length - 1;
+  const { listRef, activeIndex, progress, onScroll, onMomentumScrollEnd, scrollToIndex } = useOnboardingSwipe<OnboardingSlide>({
+    pageWidth: width,
+    slideCount: ONBOARDING_SLIDES.length,
+  });
 
-  const currentSlide = useMemo(() => ONBOARDING_SLIDES[activeSlideIndex], [activeSlideIndex]);
+  const activeSlideIndex = activeIndex;
+  const isLastSlide = activeSlideIndex === ONBOARDING_SLIDES.length - 1;
 
   const finishOnboarding = () => {
     completeOnboarding();
-    router.replace('/(tabs)');
   };
 
   const handleNextPress = () => {
@@ -50,7 +101,7 @@ const OnboardingScreen = () => {
       return;
     }
 
-    setActiveSlideIndex((previous) => previous + 1);
+    scrollToIndex(activeSlideIndex + 1);
   };
 
   return (
@@ -64,22 +115,43 @@ const OnboardingScreen = () => {
         </Pressable>
       </View>
 
-      <View style={styles.visualContainer}>
-        <View style={styles.iconCircle}>
-          <Ionicons name={currentSlide.iconName} size={64} color='#15f393' />
-        </View>
-      </View>
+      <AnimatedFlatList
+        ref={listRef}
+        data={ONBOARDING_SLIDES}
+        keyExtractor={(item) => item.title}
+        horizontal
+        pagingEnabled
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
+        onScroll={onScroll}
+        onMomentumScrollEnd={onMomentumScrollEnd}
+        scrollEventThrottle={16}
+        renderItem={({ item }) => (
+          <View style={[styles.slideContainer, { width }]}>
+            <View style={styles.visualContainer}>
+              <View style={styles.iconCircle}>
+                <Ionicons name={item.iconName} size={64} color={ACTIVE_COLOR} />
+              </View>
+            </View>
 
-      <View style={styles.contentContainer}>
-        <Text style={styles.titleText}>{currentSlide.title}</Text>
-        <Text style={styles.descriptionText}>{currentSlide.description}</Text>
-      </View>
+            <View style={styles.contentContainer}>
+              <Text style={styles.titleText}>{item.title}</Text>
+              <Text style={styles.descriptionText}>{item.description}</Text>
+            </View>
+          </View>
+        )}
+      />
 
       <View style={styles.paginationContainer}>
         {ONBOARDING_SLIDES.map((_, index) => {
-          const isActive = index === activeSlideIndex;
+          const showConnector = index < ONBOARDING_SLIDES.length - 1;
 
-          return <View key={`onboarding-dot-${index}`} style={[styles.paginationDot, isActive && styles.paginationDotActive]} />;
+          return (
+            <View key={`onboarding-progress-${index}`} style={styles.paginationItemGroup}>
+              <PaginationDot index={index} progress={progress} />
+              {showConnector ? <PaginationConnector index={index} progress={progress} /> : null}
+            </View>
+          );
         })}
       </View>
 
@@ -93,32 +165,33 @@ const OnboardingScreen = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#031f16',
-    paddingHorizontal: 20,
-    paddingBottom: 24,
+    backgroundColor: Colors.background,
+    paddingBottom: Spacing.section,
   },
   headerContainer: {
-    marginTop: 8,
+    marginTop: Spacing.base,
+    ...Spacing.screenPadding,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   brandText: {
-    color: '#15f393',
-    fontSize: 22,
-    fontWeight: '800',
+    ...Typography.headingM,
+    color: Colors.primaryActive,
   },
   skipText: {
-    color: '#8dd2b4',
-    fontSize: 15,
-    fontWeight: '600',
+    ...Typography.link,
+    color: Colors.textMuted,
+  },
+  slideContainer: {
+    paddingHorizontal: Spacing.screenHorizontal,
   },
   visualContainer: {
-    marginTop: 44,
-    borderRadius: 20,
+    marginTop: Spacing.xLarge + Spacing.micro,
+    borderRadius: Radius.xl,
     borderWidth: 1,
-    borderColor: '#114836',
-    backgroundColor: '#093326',
+    borderColor: Colors.borderStrong,
+    backgroundColor: Colors.surfaceBase,
     height: 280,
     alignItems: 'center',
     justifyContent: 'center',
@@ -126,58 +199,66 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 150,
     height: 150,
-    borderRadius: 75,
-    backgroundColor: '#0e4a37',
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.surfaceAccent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   contentContainer: {
-    marginTop: 36,
+    marginTop: Spacing.major + Spacing.micro,
     alignItems: 'center',
-    gap: 14,
+    ...Spacing.rowGap,
+    minHeight: 134,
   },
   titleText: {
-    color: '#ffffff',
-    fontSize: 34,
-    fontWeight: '800',
+    ...Typography.display,
     textAlign: 'center',
   },
   descriptionText: {
-    color: '#9bc6b5',
-    fontSize: 16,
-    lineHeight: 24,
+    ...Typography.bodyL,
     textAlign: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: Spacing.base,
   },
   paginationContainer: {
-    marginTop: 30,
+    marginTop: Spacing.major,
+    marginBottom: Spacing.screenHorizontal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+  },
+  paginationItemGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   paginationDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#1f5645',
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: Radius.pill,
+    backgroundColor: INACTIVE_COLOR,
   },
-  paginationDotActive: {
-    width: 24,
-    backgroundColor: '#15f393',
+  connectorTrack: {
+    width: CONNECTOR_WIDTH,
+    height: 4,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.borderSubtle,
+    marginHorizontal: Spacing.base,
+    overflow: 'hidden',
+  },
+  connectorFill: {
+    height: '100%',
+    borderRadius: Radius.pill,
   },
   ctaButton: {
+    ...Buttons.primary,
+    marginHorizontal: Spacing.screenHorizontal,
     marginTop: 'auto',
-    borderRadius: 14,
-    backgroundColor: '#15f393',
-    minHeight: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: Colors.primaryActive,
+    borderRadius: Radius.lg,
+    minHeight: Navigation.fabSize,
   },
   ctaButtonText: {
-    color: '#032a1f',
-    fontSize: 18,
-    fontWeight: '800',
+    ...Typography.headingS,
+    color: Colors.textOnPrimary,
   },
 });
 
