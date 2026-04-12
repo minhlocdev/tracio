@@ -7,6 +7,7 @@ import { useUserSettingsStore } from '@/features/settings/store/use-auth.store';
 import { Colors } from '@/styles';
 
 export default function RootLayout() {
+  const isLogin = false;
   const hasSeenOnboarding = useUserSettingsStore((state) => state.hasSeenOnboarding);
   const hasHydrated = useUserSettingsStore((state) => state.hasHydrated);
   const [fontsLoaded] = useFonts({
@@ -30,17 +31,15 @@ export default function RootLayout() {
       </View>
     );
   }
-  
+
   return (
     <>
-      <Stack initialRouteName={hasSeenOnboarding ? '(tabs)' : 'onboarding'}>
+      <Stack initialRouteName={hasSeenOnboarding ? (isLogin ? '(tabs)' : '(auth)') : 'onboarding'}>
         <Stack.Screen name='onboarding' options={{ headerShown: false }} />
-        <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
-        <Stack.Screen name='(auth)/index' options={{ headerShown: false }} />
-        <Stack.Screen name='(auth)/sign-in' options={{ headerShown: false }} />
-        <Stack.Screen name='(auth)/sign-up' options={{ headerShown: false }} />
-        <Stack.Screen name='(auth)/verify-email' options={{ headerShown: false }} />
-        <Stack.Screen name='(auth)/reset-password' options={{ headerShown: false }} />
+        <Stack.Screen name='(auth)' options={{ headerShown: false }} />
+        <Stack.Protected guard={isLogin}>
+          <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
+        </Stack.Protected>
       </Stack>
       <StatusBar style='auto' />
     </>
