@@ -1,12 +1,12 @@
 // eslint.config.js
-import { defineConfig, globalIgnores } from 'eslint/config'
-import expoConfig from 'eslint-config-expo/flat.js'
-import eslintConfigPrettier from 'eslint-config-prettier/flat'
-import importPlugin from 'eslint-plugin-import'
-import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
-import reactHooks from 'eslint-plugin-react-hooks'
-import unusedImports from 'eslint-plugin-unused-imports'
-import globals from 'globals'
+import { defineConfig, globalIgnores } from 'eslint/config';
+import expoConfig from 'eslint-config-expo/flat.js';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
+import importPlugin from 'eslint-plugin-import';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+import reactHooks from 'eslint-plugin-react-hooks';
+import unusedImports from 'eslint-plugin-unused-imports';
+import globals from 'globals';
 
 export default defineConfig([
   {
@@ -77,4 +77,4 @@ export default defineConfig([
       ],
     },
   },
-])
+]);

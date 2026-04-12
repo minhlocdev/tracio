@@ -1,10 +1,12 @@
 module.exports = {
-  semi: false,
-  singleQuote: true,
+  arrowParens: 'always',
+  jsxSingleQuote: true,
   trailingComma: 'all',
-  printWidth: 100,
   tabWidth: 2,
-  bracketSpacing: true,
-  arrowParens: 'avoid',
-  endOfLine: 'lf',
+  semi: true,
+  singleQuote: true,
+  useTabs: false,
+  endOfLine: 'auto',
+  printWidth: 150,
+  bracketSameLine: false,
 };

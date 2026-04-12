@@ -1,7 +1,7 @@
-import { Text } from 'react-native'
+import { Text } from 'react-native';
 
 const Index = () => {
-  return <Text>Hello World</Text>
-}
+  return <Text>Hello World</Text>;
+};
 
-export default Index
+export default Index;

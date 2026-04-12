@@ -1,7 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { Tabs } from 'expo-router'
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs } from 'expo-router';
 
-import { Colors, Navigation } from '@/styles'
+import { Colors, Navigation } from '@/styles';
 
 export default function TabLayout() {
   return (
@@ -19,27 +19,40 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name='index'
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'home-sharp' : 'home-outline'} color={color} size={24} />
-          ),
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'home-sharp' : 'home-outline'} color={color} size={24} />,
         }}
       />
       <Tabs.Screen
-        name="about"
+        name='explore'
         options={{
-          title: 'About',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'information-circle' : 'information-circle-outline'}
-              color={color}
-              size={24}
-            />
-          ),
+          title: 'Explore',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'search' : 'search-outline'} color={color} size={24} />,
+        }}
+      />
+      <Tabs.Screen
+        name='record'
+        options={{
+          title: 'Record',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'mic' : 'mic-outline'} color={color} size={24} />,
+        }}
+      />
+      <Tabs.Screen
+        name='group'
+        options={{
+          title: 'Group',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'people' : 'people-outline'} color={color} size={24} />,
+        }}
+      />
+      <Tabs.Screen
+        name='me'
+        options={{
+          title: 'Me',
+          tabBarIcon: ({ color, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} color={color} size={24} />,
         }}
       />
     </Tabs>
-  )
+  );
 }

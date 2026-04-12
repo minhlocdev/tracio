@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
-import { useUserSettingsStore } from '@/features/settings/store/useUserSettings.store';
+import { useUserSettingsStore } from '@/features/settings/store/use-auth.store';
 import { Colors } from '@/styles';
 
 export default function RootLayout() {
@@ -15,7 +15,6 @@ export default function RootLayout() {
     Inter_700Bold,
     Inter_800ExtraBold,
   });
-
   if (!hasHydrated || !fontsLoaded) {
     return (
       <View
@@ -31,12 +30,17 @@ export default function RootLayout() {
       </View>
     );
   }
-
+  
   return (
     <>
       <Stack initialRouteName={hasSeenOnboarding ? '(tabs)' : 'onboarding'}>
         <Stack.Screen name='onboarding' options={{ headerShown: false }} />
         <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
+        <Stack.Screen name='(auth)/index' options={{ headerShown: false }} />
+        <Stack.Screen name='(auth)/sign-in' options={{ headerShown: false }} />
+        <Stack.Screen name='(auth)/sign-up' options={{ headerShown: false }} />
+        <Stack.Screen name='(auth)/verify-email' options={{ headerShown: false }} />
+        <Stack.Screen name='(auth)/reset-password' options={{ headerShown: false }} />
       </Stack>
       <StatusBar style='auto' />
     </>

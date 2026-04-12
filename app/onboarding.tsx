@@ -4,8 +4,8 @@ import type { SharedValue } from 'react-native-reanimated';
 import Animated, { interpolate, interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useOnboardingSwipe } from '@/features/onboarding/hooks/useOnboardingSwipe';
-import { useUserSettingsStore } from '@/features/settings/store/useUserSettings.store';
+import { useOnboardingSwipe } from '@/features/onboarding/hooks/use-onboarding-swipe';
+import { useUserSettingsStore } from '@/features/settings/store/use-auth.store';
 import { Buttons, Colors, Navigation, Radius, Spacing, Typography } from '@/styles';
 
 type OnboardingSlide = {
@@ -16,11 +16,6 @@ type OnboardingSlide = {
 
 const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
-    title: 'Join the Community',
-    description: 'Connect with other riders, share progress, and stay motivated every ride.',
-    iconName: 'people-outline',
-  },
-  {
     title: 'Track Your Rides',
     description: 'Capture distance, speed, and elevation so each session becomes measurable.',
     iconName: 'bicycle-outline',
@@ -29,6 +24,16 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
     title: 'Discover Routes',
     description: 'Find popular routes from local cyclists and explore your next challenge.',
     iconName: 'map-outline',
+  },
+  {
+    title: 'Join the Community',
+    description: 'Connect with other riders, share progress, and stay motivated every ride.',
+    iconName: 'people-outline',
+  },
+  {
+    title: 'Share your journey',
+    description: 'Write blogs and share your cycling stories. Connect with a community of riders who share your passion.',
+    iconName: 'share-social-outline',
   },
 ];
 
